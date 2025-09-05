@@ -1,0 +1,281 @@
+```html
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بچرخون، باخت نده!</title>
+    <!-- React and ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vazirmatn Font -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    <style>
+        body {
+            font-family: 'Vazirmatn', Tahoma, sans-serif;
+        }
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% {
+                transform: translate3d(0,0,0);
+            }
+            40%, 43% {
+                transform: translate3d(0,-20px,0);
+            }
+            70% {
+                transform: translate3d(0,-10px,0);
+            }
+            90% {
+                transform: translate3d(0,-5px,0);
+            }
+        }
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        const App = () => {
+            const [spinning, setSpinning] = useState(false);
+            const [result, setResult] = useState(null);
+            const [showResult, setShowResult] = useState(false);
+            const [winner, setWinner] = useState(null);
+            const wheelRef = useRef(null);
+
+            const prizes = [
+                { text: "5% تخفیف", emoji: "🎁", color: "#FF6B6B" },
+                { text: "10% تخفیف", emoji: "💰", color: "#4ECDC4" },
+                { text: "دو نفر معرفی\n40٪ تخفیف", emoji: "🤝", color: "#45B7D1" },
+                { text: "20٪ اشانتیون", emoji: "✨", color: "#96CEB4" },
+                { text: "ارسال رایگان", emoji: "🚚", color: "#FFEAA7" },
+                { text: "پول تو جیبی", emoji: "💸", color: "#DDA0DD" },
+                { text: "زهی خیال باطل", emoji: "😅", color: "#F9CA24" },
+            ];
+
+            // Filter out the "زهی خیال باطل" prize to ensure user always wins
+            const filteredPrizes = prizes.filter(prize => !prize.text.includes("زهی"));
+
+            const spinWheel = () => {
+                if (spinning) return;
+
+                setSpinning(true);
+                setShowResult(false);
+                setResult(null);
+
+                // 5 full rotations (1800 degrees) + random extra rotation
+                const minRotation = 1800;
+                const extraRotation = Math.floor(Math.random() * 360);
+                const totalRotation = minRotation + extraRotation;
+
+                // Calculate which prize it lands on (only from winning prizes)
+                const prizeIndex = Math.floor(Math.random() * filteredPrizes.length);
+                const winningPrize = filteredPrizes[prizeIndex];
+
+                setTimeout(() => {
+                    setWinner(winningPrize);
+                    setResult(winningPrize);
+                    setSpinning(false);
+                    setShowResult(true);
+                }, 5000); // 5 seconds for smooth deceleration
+
+                // Apply rotation with smooth deceleration
+                if (wheelRef.current) {
+                    // Get current rotation
+                    const currentTransform = wheelRef.current.style.transform;
+                    const currentRotation = currentTransform.includes('rotate') ? 
+                        parseFloat(currentTransform.replace(/[^0-9\-\.]/g, '')) : 0;
+
+                    // Force reflow
+                    wheelRef.current.offsetHeight;
+                    
+                    // Apply the new rotation with transition
+                    wheelRef.current.style.transition = "transform 5s cubic-bezier(0.17, 0.67, 0.05, 0.99)";
+                    wheelRef.current.style.transform = `rotate(${totalRotation + currentRotation}deg)`;
+                }
+            };
+
+            const resetWheel = () => {
+                if (wheelRef.current) {
+                    wheelRef.current.style.transition = "none";
+                    wheelRef.current.style.transform = "rotate(0deg)";
+                }
+                setResult(null);
+                setShowResult(false);
+                setWinner(null);
+            };
+
+            useEffect(() => {
+                // Reset wheel on initial load
+                resetWheel();
+            }, []);
+
+            const getPrizeAngle = (index) => {
+                const slice = 360 / prizes.length;
+                return index * slice + slice / 2;
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-purple-100 via-pink-50 to-rose-100 flex items-center justify-center p-4 font-[Vazirmatn]">
+                    <div className="max-w-4xl w-full mx-auto">
+                        {/* Header */}
+                        <div className="text-center mb-8">
+                            <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-2">
+                                🎉 بچرخون، باخت نده! 🎉
+                            </h1>
+                            <p className="text-lg text-gray-600 mb-4">
+                                فروشگاه اینترنتی محصولات مراقبتی پوست و مو
+                            </p>
+                        </div>
+
+                        {/* Main Container */}
+                        <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 md:p-12">
+                            {/* Wheel Container */}
+                            <div className="flex flex-col lg:flex-row items-center justify-center gap-8 mb-8">
+                                {/* Wheel */}
+                                <div className="relative">
+                                    {/* Outer Glow */}
+                                    <div className="absolute inset-0 rounded-full bg-gradient-to-r from-yellow-400 to-pink-500 blur-xl opacity-30 animate-pulse"></div>
+                                    
+                                    {/* Wheel */}
+                                    <div className="relative">
+                                        {/* Center Circle */}
+                                        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full shadow-lg z-20 flex items-center justify-center">
+                                            <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center">
+                                                <span className="text-2xl">🎯</span>
+                                            </div>
+                                        </div>
+
+                                        {/* Pointer/Arrow */}
+                                        <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-2 z-30">
+                                            <div className="w-0 h-0 border-l-8 border-r-8 border-t-16 border-l-transparent border-r-transparent border-t-red-500 shadow-lg"></div>
+                                        </div>
+
+                                        {/* Wheel */}
+                                        <div 
+                                            ref={wheelRef}
+                                            className="w-80 h-80 rounded-full relative"
+                                            style={{ 
+                                                background: `conic-gradient(${prizes.map((prize, index) => 
+                                                    `${prize.color} ${(360 / prizes.length) * index}deg, ${prize.color} ${(360 / prizes.length) * (index + 1)}deg`
+                                                ).join(', ')})` 
+                                            }}
+                                        >
+                                            {/* Prize Labels */}
+                                            {prizes.map((prize, index) => {
+                                                const angle = getPrizeAngle(index);
+                                                const radius = 100;
+                                                const x = Math.cos((angle - 90) * Math.PI / 180) * radius;
+                                                const y = Math.sin((angle - 90) * Math.PI / 180) * radius;
+                                                
+                                                return (
+                                                    <div
+                                                        key={index}
+                                                        className="absolute transform -translate-x-1/2 -translate-y-1/2"
+                                                        style={{
+                                                            left: `calc(50% + ${x}px)`,
+                                                            top: `calc(50% + ${y}px)`,
+                                                            transform: `translate(-50%, -50%) rotate(${angle - 90}deg)`,
+                                                        }}
+                                                    >
+                                                        <div 
+                                                            className="text-white font-bold text-sm text-center leading-tight whitespace-nowrap"
+                                                            style={{
+                                                                textShadow: '0 2px 8px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.3)',
+                                                                fontWeight: '700',
+                                                                transform: 'rotate(0deg)',
+                                                            }}
+                                                        >
+                                                            <div className="text-xl mb-1">{prize.emoji}</div>
+                                                            <div 
+                                                                className={`text-xs ${prize.text.includes('دو نفر معرفی') ? 'text-xs' : 'text-sm'}`}
+                                                            >
+                                                                {prize.text}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Controls */}
+                                <div className="flex flex-col items-center gap-6">
+                                    {/* Spin Button */}
+                                    <button
+                                        onClick={spinWheel}
+                                        disabled={spinning}
+                                        className={`px-12 py-4 rounded-full text-xl font-bold text-white shadow-xl transition-all duration-300 transform hover:scale-105 ${
+                                            spinning
+                                                ? 'bg-gray-400 cursor-not-allowed'
+                                                : 'bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 active:scale-95'
+                                        }`}
+                                    >
+                                        {spinning ? (
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-6 h-6 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+                                                در حال چرخش...
+                                            </div>
+                                        ) : (
+                                            'چرخ بزن! 🎡'
+                                        )}
+                                    </button>
+
+                                    {/* Reset Button */}
+                                    <button
+                                        onClick={resetWheel}
+                                        className="px-8 py-3 bg-gray-500 text-white rounded-full hover:bg-gray-600 transition-colors duration-200 text-sm font-semibold"
+                                    >
+                                        ریست کن
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Big Result Display */}
+                            {showResult && (
+                                <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+                                    <div className="bg-gradient-to-br from-yellow-400 via-orange-400 to-red-400 rounded-3xl shadow-2xl p-8 text-center transform animate-bounce" 
+                                        style={{ maxWidth: '90vw', width: '400px' }}>
+                                        <div className="text-8xl mb-4 animate-pulse">
+                                            {winner.emoji}
+                                        </div>
+                                        <div className="text-4xl font-extrabold text-white mb-4 drop-shadow-lg">
+                                            {winner.text}
+                                        </div>
+                                        <div className="text-xl text-white font-semibold mb-6">
+                                            تبریک! این جایزه شماست! می‌توانید همین حالا از آن استفاده کنید.
+                                        </div>
+                                        <button
+                                            onClick={() => setShowResult(false)}
+                                            className="px-8 py-3 bg-white text-orange-500 rounded-full font-bold hover:bg-gray-100 transition-colors duration-200 text-lg"
+                                        >
+                                            متوجه شدم!
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="text-center mt-8 text-gray-500 text-sm">
+                            <p>© 2024 فروشگاه محصولات مراقبتی پوست و مو | تمامی حقوق محفوظ است</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+```
